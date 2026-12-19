@@ -118,15 +118,18 @@ form.addEventListener('submit', (event) => {
   }
   const takesSum = rounds[round].reduce((a, b) => a + b.take, 0);
   const roundCards = getRoundCards(round);
-  if (takesSum !== roundCards) {
-    if (takesSum + 1 === roundCards) {
-      const krakenConfirmed = confirm('Был ли кракен разыгран в этом раунде?');
-      if (!krakenConfirmed) {
-        alert('Тогда проверьте введенные данные');
-        return;
-      }
-    } else {
-      alert(`Проверьте введенные данные (${takesSum} из ${roundCards})`);
+  const discarded = roundCards - takesSum;
+  if (discarded < 0) {
+    alert(`Проверьте введенные данные (${takesSum} из ${roundCards})`);
+    return;
+  }
+  if (discarded > 0) {
+    const discardsConfirmed = confirm(
+      `Взято взяток: ${takesSum} из ${roundCards}.\n` +
+        `Сброшено взяток: ${discarded} (например, из-за кракена или белых флагов).\n\n` +
+        'Всё верно?'
+    );
+    if (!discardsConfirmed) {
       return;
     }
   }
