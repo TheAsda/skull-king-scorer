@@ -101,15 +101,19 @@ form.addEventListener("submit", (event) => {
   }
   const takesSum = rounds[round].reduce((a, b) => a + b.take, 0);
   const roundCards = getRoundCards(round);
-  if (takesSum !== roundCards) {
-    if (takesSum + 1 === roundCards) {
-      const krakenConfirmed = confirm("\u0411\u044B\u043B \u043B\u0438 \u043A\u0440\u0430\u043A\u0435\u043D \u0440\u0430\u0437\u044B\u0433\u0440\u0430\u043D \u0432 \u044D\u0442\u043E\u043C \u0440\u0430\u0443\u043D\u0434\u0435?");
-      if (!krakenConfirmed) {
-        alert("\u0422\u043E\u0433\u0434\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0432\u0432\u0435\u0434\u0435\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435");
-        return;
-      }
-    } else {
-      alert(`\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0432\u0432\u0435\u0434\u0435\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 (${takesSum} \u0438\u0437 ${roundCards})`);
+  const discarded = roundCards - takesSum;
+  if (discarded < 0) {
+    alert(`\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0432\u0432\u0435\u0434\u0435\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 (${takesSum} \u0438\u0437 ${roundCards})`);
+    return;
+  }
+  if (discarded > 0) {
+    const discardsConfirmed = confirm(
+      `\u0412\u0437\u044F\u0442\u043E \u0432\u0437\u044F\u0442\u043E\u043A: ${takesSum} \u0438\u0437 ${roundCards}.
+\u0421\u0431\u0440\u043E\u0448\u0435\u043D\u043E \u0432\u0437\u044F\u0442\u043E\u043A: ${discarded} (\u043D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0438\u0437-\u0437\u0430 \u043A\u0440\u0430\u043A\u0435\u043D\u0430 \u0438\u043B\u0438 \u0431\u0435\u043B\u044B\u0445 \u0444\u043B\u0430\u0433\u043E\u0432).
+
+\u0412\u0441\u0451 \u0432\u0435\u0440\u043D\u043E?`
+    );
+    if (!discardsConfirmed) {
       return;
     }
   }
