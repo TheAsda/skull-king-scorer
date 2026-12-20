@@ -7,8 +7,10 @@
     <link rel="icon" type="image/png" href="{{ '/assets/generated/icon-rounded-32.png' | url }}" />
     <link rel="manifest" href="{{ '/assets/app.webmanifest' | url }}" />
     <title>{{ title }}</title>
-    <link rel="stylesheet" href="{{ '/base-styles.css' | url }}" />
-    {% if stylesheet %}<link rel="stylesheet" href="{{ stylesheet | url }}" />{% endif %}
+    <style>
+      {{ '/base-styles.css' | inlineCss | safe }}
+      {% if stylesheet %}{{ stylesheet | inlineCss | safe }}{% endif %}
+    </style>
     <script>window._PATH_PREFIX_ = "{{ '/' | url }}"</script>
     {% if not home %}
       <script defer src="{{ '/scripts/nunjucks-slim.min.js' | url }}"></script>
