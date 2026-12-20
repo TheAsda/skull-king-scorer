@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import Image from '@11ty/eleventy-img';
 import esbuild from 'esbuild';
 
@@ -36,8 +36,22 @@ await Image('./favicon-inkscape.svg', {
 
 /** @param {import("@11ty/eleventy").UserConfig} eleventyConfig */
 export default (eleventyConfig) => {
+  // Keep the old URLs working for cached pages during a deployment.
   eleventyConfig.addPassthroughCopy('./src/**/*.css');
   eleventyConfig.addWatchTarget('./src/**/*.css');
+  eleventyConfig.addFilter('inlineCss', async (file) => {
+    const css = await readFile(`./src${file}`, 'utf8');
+    // Inline URLs resolve against the page, including on nested routes.
+    const assets = eleventyConfig.getFilter('url')('/assets/');
+    const rebased = css.replace(/url\((['"]?)(?:\.\.\/)*assets\//g, `url($1${assets}`);
+    const { code } = await esbuild.transform(rebased, {
+      loader: 'css',
+      minifyWhitespace: true,
+      supported: { nesting: false },
+    });
+    return code;
+  });
+
   eleventyConfig.addPassthroughCopy('./src/**/*.js');
   eleventyConfig.addWatchTarget('./src/**/*.js');
 
