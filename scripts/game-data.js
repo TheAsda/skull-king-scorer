@@ -1,89 +1,133 @@
 import { Storage } from "./storage.js";
-import { getUrl } from "./url.js";
-const defaultState = {
+const gameSave = new Storage("gameData-v2");
+const saved = gameSave.get();
+const state = saved && typeof saved.gameInProgress === "boolean" && typeof saved.gameFinished === "boolean" && Array.isArray(saved.players) && saved.players.every((name) => typeof name === "string") && Array.isArray(saved.roundsCards) && saved.roundsCards.every((n) => Number.isInteger(n) && n >= 1 && n <= 10) && Array.isArray(saved.rounds) && saved.rounds.every((row) => row == null || Array.isArray(row)) && (!(saved.gameFinished || saved.gameInProgress) || saved.players.length >= 2 && saved.roundsCards.length) ? saved : {
   gameInProgress: false,
   players: [],
   roundsCards: [],
   rounds: [],
   gameFinished: false
 };
-const GAME_DATA_KEY = "gameData-v2";
-const _state = loadState();
-function loadState() {
-  const gameData = Storage.get(GAME_DATA_KEY);
-  if (gameData && validateGameData(gameData)) {
-    return gameData;
+state.discarded ??= state.roundsCards.map((cards, index) => {
+  if (saved?.kraken) return saved.kraken[index] ? 1 : 0;
+  if (!state.gameFinished && index >= state.rounds.length - 1) return 0;
+  const entries = state.rounds[index] ?? [];
+  if (!state.players.every((_, i) => hasScore(entries[i]))) return 0;
+  const taken = entries.reduce((sum, entry) => sum + (entry?.take ?? 0), 0);
+  return Math.max(0, cards - taken);
+});
+if (saved) delete saved.kraken;
+function save(change) {
+  if (!gameSave.isCurrent()) {
+    location.reload();
+    return false;
   }
-  return defaultState;
+  change();
+  gameSave.set(state);
+  return true;
 }
-function save() {
-  Storage.set(GAME_DATA_KEY, _state);
+export function hasScore(data) {
+  return data?.bet != null && data.take != null;
+}
+export function roundStatus(index) {
+  const entries = state.rounds[index] ?? [];
+  const bids = entries.filter((entry) => entry?.bet != null).length;
+  const bidTotal = entries.reduce((sum, entry) => sum + (entry?.bet ?? 0), 0);
+  const tricks = entries.reduce((sum, entry) => sum + (entry?.take ?? 0), 0);
+  const complete = state.players.every((_, i) => hasScore(entries[i]));
+  const cards = state.roundsCards[index];
+  const discarded = state.discarded?.[index] ?? 0;
+  const expected = cards - discarded;
+  const valid = complete && tricks === expected;
+  const pendingDiscards = complete && !valid && tricks < cards ? cards - tricks : 0;
+  return { bids, bidTotal, tricks, expected, discarded, pendingDiscards, complete, valid };
+}
+export function availableTricks(round, player) {
+  const { expected, tricks } = roundStatus(round);
+  return expected - tricks + (state.rounds[round]?.[player]?.take ?? 0);
+}
+export function leadSeat(round) {
+  const { firstLead, players } = state;
+  if (firstLead == null || firstLead < 0 || firstLead >= players.length) return null;
+  return (firstLead + round) % players.length;
 }
 export const GameData = {
-  get state() {
-    return _state;
+  state,
+  get allRoundsValid() {
+    return state.roundsCards.every((_, index) => roundStatus(index).valid);
   },
-  fillRoundsData(roundsCards) {
-    if (!areArraysEqual(roundsCards, this.state.roundsCards)) {
-      _state.rounds = [];
+  get currentRound() {
+    const last = Math.min(state.rounds.length, state.roundsCards.length) - 1;
+    for (let i = 0; i < last; i++) {
+      if (!roundStatus(i).valid) return i;
     }
-    _state.roundsCards = roundsCards;
-    save();
+    return Math.max(0, last);
   },
-  fillPlayersData(players) {
-    if (!areArraysEqual(players, this.state.players)) {
-      _state.rounds = [];
-    }
-    _state.players = players;
-    save();
+  startGame(players, roundsCards, firstLead) {
+    return save(() => {
+      state.players = players;
+      if (firstLead == null) delete state.firstLead;
+      else state.firstLead = firstLead;
+      state.roundsCards = roundsCards;
+      state.rounds = [[]];
+      state.discarded = [];
+      state.gameInProgress = true;
+      state.gameFinished = false;
+      delete state.reviewing;
+    });
   },
-  savePlayer(roundIndex, playerIndex, data) {
-    if (!this.state.gameInProgress) {
-      throw new Error("Game is not in progress");
-    }
-    if (_state.rounds[roundIndex] === void 0) {
-      _state.rounds[roundIndex] = [];
-    }
-    _state.rounds[roundIndex][playerIndex] = data;
-    save();
+  savePlayer(round, player, data) {
+    return save(() => {
+      state.rounds[round] ??= [];
+      state.rounds[round][player] = data;
+    });
   },
-  newGame() {
-    if (!this.state.gameFinished) {
-      throw new Error("Game is not finished");
-    }
-    _state.gameFinished = false;
-    _state.gameInProgress = false;
-    _state.rounds = [];
-    save();
-  },
-  stopPreviousGame() {
-    if (this.state.gameFinished || this.state.gameInProgress) {
-      if (confirm(
-        "\u041E\u0431\u043D\u0430\u0440\u0443\u0436\u0435\u043D\u0430 \u043D\u0435\u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D\u043D\u0430\u044F \u0438\u0433\u0440\u0430. \u0425\u043E\u0442\u0438\u0442\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0435\u0451? \u0415\u0441\u043B\u0438 \u043D\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C, \u0442\u0435\u043A\u0443\u0449\u0430\u044F \u0438\u0433\u0440\u0430 \u0431\u0443\u0434\u0435\u0442 \u0443\u0442\u0435\u0440\u044F\u043D\u0430."
-      )) {
-        location.href = getUrl("/game");
-        return;
+  fillZeroTricks(round) {
+    const { expected, tricks, bids } = roundStatus(round);
+    if (tricks !== expected || bids !== state.players.length) return false;
+    return save(() => {
+      for (const entry of state.rounds[round]) {
+        if (entry && entry.take === null) entry.take = 0;
       }
-      console.debug("Stopping previous game");
-      _state.gameFinished = false;
-      _state.gameInProgress = false;
-      _state.rounds = [];
-      save();
-    }
+    });
   },
-  startGame() {
-    _state.gameInProgress = true;
-    save();
+  transferTrick(round, from, to) {
+    const data = state.rounds[round];
+    const giver = data?.[from];
+    const receiver = data?.[to];
+    if (from === to || !hasScore(giver) || !hasScore(receiver) || giver.take < 1 || !roundStatus(round).valid) return false;
+    return save(() => {
+      giver.take--;
+      receiver.take++;
+    });
+  },
+  setDiscarded(round, amount) {
+    if (!Number.isInteger(amount) || amount < 0 || amount > state.roundsCards[round]) return false;
+    if (amount > 1 && amount !== roundStatus(round).pendingDiscards) return false;
+    return save(() => {
+      state.discarded ??= [];
+      state.discarded[round] = amount;
+    });
+  },
+  advance(round) {
+    if (!roundStatus(round).valid || round + 1 >= state.roundsCards.length) return false;
+    return save(() => {
+      state.rounds[round + 1] ??= [];
+    });
+  },
+  reopen() {
+    return save(() => {
+      state.gameFinished = false;
+      state.gameInProgress = true;
+      state.reviewing = true;
+    });
   },
   markComplete() {
-    _state.gameFinished = true;
-    _state.gameInProgress = false;
-    save();
+    if (!this.allRoundsValid) return false;
+    return save(() => {
+      delete state.reviewing;
+      state.gameFinished = true;
+      state.gameInProgress = false;
+    });
   }
 };
-function areArraysEqual(a, b) {
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-}
-function validateGameData(state) {
-  return typeof state === "object" && state !== null && "gameInProgress" in state && typeof state.gameInProgress === "boolean" && "players" in state && Array.isArray(state.players) && "roundsCards" in state && Array.isArray(state.roundsCards) && "rounds" in state && Array.isArray(state.rounds) && "gameFinished" in state && typeof state.gameFinished === "boolean";
-}

@@ -1,24 +1,29 @@
-import "./nunjucks-init.js";
 import { GameData } from "./game-data.js";
-import { calculateTotalScore } from "./calculation.js";
+import { standings } from "./calculation.js";
 import { getUrl } from "./url.js";
-const { players, gameFinished } = GameData.state;
+import { count } from "./labels.js";
+const { players, roundsCards, gameFinished } = GameData.state;
 if (!gameFinished) {
-  location.href = getUrl("/game");
+  location.replace(getUrl("/game/"));
+} else {
+  const results = standings(roundsCards.length);
+  const top = results[0].total;
+  const winners = results.filter((player) => player.rank === 1);
+  document.querySelector("#results").innerHTML = nunjucks.render("results.njk", {
+    winners: winners.map((player) => player.name).join(", "),
+    tied: winners.length > 1,
+    points: count(top, "\u043E\u0447\u043A\u043E", "\u043E\u0447\u043A\u0430", "\u043E\u0447\u043A\u043E\u0432"),
+    results,
+    rounds: count(roundsCards.length, "\u0440\u0430\u0443\u043D\u0434", "\u0440\u0430\u0443\u043D\u0434\u0430", "\u0440\u0430\u0443\u043D\u0434\u043E\u0432")
+  });
+  const replay = document.querySelector("#replay");
+  document.querySelector("#revise").addEventListener("click", () => {
+    if (GameData.reopen()) location.replace(getUrl("/game/"));
+  });
+  document.querySelector("#again").addEventListener("click", () => replay.showModal());
+  document.querySelector("#confirm-replay").addEventListener("click", () => {
+    if (GameData.startGame(players, roundsCards, GameData.state.firstLead)) {
+      location.replace(getUrl("/game/"));
+    }
+  });
 }
-const results = [];
-for (let i = 0; i < players.length; i++) {
-  const name = players[i];
-  const score = calculateTotalScore(i);
-  results.push({ name, score });
-}
-results.sort((a, b) => b.score - a.score);
-const winnerScore = results[0].score;
-const winners = results.filter(({ score }) => score === winnerScore);
-document.querySelector("#results").innerHTML = nunjucks.render("results.njk", {
-  winner: winners.map(({ name }) => name).join(", "),
-  players: results
-});
-document.querySelector("#new-game").addEventListener("click", () => {
-  GameData.newGame();
-});

@@ -1,0 +1,83 @@
+.home main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 96svh;
+  justify-content: center;
+  padding: 0 0 32px;
+}
+
+.seascape {
+  width: 100%;
+  max-width: 1920px;
+  height: min(60svh, 720px);
+  min-height: 260px;
+  background: url('../assets/moonrise.webp') center 40% / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 7%, #000 69%, transparent 99%);
+}
+
+.menu {
+  position: relative;
+  text-align: center;
+  margin-top: max(-11svh, -128px);
+  width: min(100% - 40px, 480px);
+}
+
+.menu h1 {
+  font-size: min(6rem, 20vw);
+  font-weight: 820;
+  letter-spacing: -.018em;
+  word-spacing: .025em;
+  line-height: 1;
+  text-shadow: 0 4px 20px var(--sea);
+}
+
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: .8125rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+
+.ornament::before, .ornament::after {
+  content: '';
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.menu .actions { margin: 36px auto 12px; max-width: 340px; }
+.menu .primary { min-height: 58px; font-size: 1.1875rem; }
+.menu .secondary { font-size: 1rem; }
+#progress { margin: -4px 0 6px; font-size: .9375rem; }
+
+@media (min-aspect-ratio: 17/10) {
+  .seascape {
+    max-width: min(144svh, 1728px);
+    background-size: auto 100%;
+    mask-image: linear-gradient(transparent, #000 7%, #000 69%, transparent 99%),
+                linear-gradient(to right, transparent, #000 15% 85%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (max-width: 640px) {
+  .seascape { height: min(52svh, 110vw); }
+  .menu { margin-top: -9svh; }
+  .menu h1 { font-size: min(4.875rem, 19.5vw); }
+  .ornament { font-size: .75rem; gap: 12px; }
+  .ornament::before, .ornament::after { width: 38px; }
+}
+
+@media (max-width: 379px), (max-height: 640px) {
+  .menu h1 { font-size: min(4rem, 19.5vw); }
+  .menu .actions { margin-top: 22px; }
+  .menu .primary { min-height: 52px; }
+}

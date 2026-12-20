@@ -128,6 +128,6 @@
   "start_url": "/skull-king-scorer/",
   "id": "skull-king-scorer",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#212529"
+  "theme_color": "#051c27",
+  "background_color": "#051c27"
 }

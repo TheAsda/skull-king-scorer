@@ -1,47 +1,38 @@
-import { GameData } from "./game-data.js";
-export function getRoundCards(round) {
-  const { roundsCards } = GameData.state;
-  const cards = roundsCards[round];
-  if (typeof cards !== "number") {
-    throw new Error("Invalid max cards");
-  }
-  return cards;
-}
+import { GameData, hasScore } from "./game-data.js";
+import { signed } from "./labels.js";
 export function calculateScore(round, bet, take, bonuses = 0) {
   if (bet === 0) {
-    const roundScore = 10 * getRoundCards(round);
-    if (take === 0) {
-      return roundScore + bonuses;
-    } else {
-      return -1 * roundScore;
-    }
-  } else if (take === bet) {
-    return bet * 20 + bonuses;
-  } else {
-    return Math.abs(bet - take) * -10;
+    const stake = 10 * GameData.state.roundsCards[round];
+    return take === 0 ? stake + bonuses : -stake;
   }
+  return take === bet ? bet * 20 + bonuses : -10 * Math.abs(bet - take);
 }
-export function getPreviousRoundsTotal(round, playerIndex) {
-  const { rounds } = GameData.state;
-  return rounds.slice(0, round).reduce(
-    (a, b, i) => a + calculateScore(
-      i,
-      b[playerIndex].bet,
-      b[playerIndex].take,
-      b[playerIndex].bonuses
-    ),
-    0
-  );
+export function roundScore(round, player) {
+  const data = GameData.state.rounds[round]?.[player];
+  return hasScore(data) ? calculateScore(round, data.bet, data.take, data.bonuses) : null;
 }
-export function calculateTotalScore(playerIndex) {
-  const { rounds } = GameData.state;
-  return rounds.reduce(
-    (a, b, i) => a + calculateScore(
-      i,
-      b[playerIndex].bet,
-      b[playerIndex].take,
-      b[playerIndex].bonuses
-    ),
-    0
-  );
+export function calculateTotalScore(player, end = GameData.state.rounds.length) {
+  let total = 0;
+  for (let round = 0; round < end; round++) {
+    total += roundScore(round, player) ?? 0;
+  }
+  return total;
+}
+export function standings(end) {
+  const sorted = GameData.state.players.map((name, index) => ({
+    name,
+    index,
+    total: calculateTotalScore(index, end),
+    scores: Array.from({ length: end }, (_, i) => {
+      const points = roundScore(i, index);
+      return {
+        value: points === null ? "\u2013" : signed(points),
+        loss: points !== null && points < 0
+      };
+    })
+  })).sort((a, b) => b.total - a.total);
+  return sorted.map((player) => ({
+    ...player,
+    rank: sorted.findIndex((other) => other.total === player.total) + 1
+  }));
 }

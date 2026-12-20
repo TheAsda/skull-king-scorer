@@ -1,3 +1,130 @@
+(function() {(window.nunjucksPrecompiled = window.nunjucksPrecompiled || {})["history.njk"] = (function() {
+function root(env, context, frame, runtime, cb) {
+var lineno = 0;
+var colno = 0;
+var output = "";
+try {
+var parentTemplate = null;
+if(runtime.contextOrFrameLookup(context, frame, "end")) {
+output += "\n  ";
+if(runtime.contextOrFrameLookup(context, frame, "provisional")) {
+output += "\n    <p class=\"provisional\">Раунд ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "end"), env.opts.autoescape);
+output += " · идёт подсчёт</p>\n  ";
+;
+}
+else {
+output += "\n    <p>После ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "end"), env.opts.autoescape);
+output += "-го раунда</p>\n  ";
+;
+}
+output += "\n  <ol class=\"ranking\">\n    ";
+frame = frame.push();
+var t_3 = runtime.contextOrFrameLookup(context, frame, "results");
+if(t_3) {t_3 = runtime.fromIterator(t_3);
+var t_2 = t_3.length;
+for(var t_1=0; t_1 < t_3.length; t_1++) {
+var t_4 = t_3[t_1];
+frame.set("player", t_4);
+frame.set("loop.index", t_1 + 1);
+frame.set("loop.index0", t_1);
+frame.set("loop.revindex", t_2 - t_1);
+frame.set("loop.revindex0", t_2 - t_1 - 1);
+frame.set("loop.first", t_1 === 0);
+frame.set("loop.last", t_1 === t_2 - 1);
+frame.set("loop.length", t_2);
+output += "\n      <li";
+if(!runtime.contextOrFrameLookup(context, frame, "provisional")) {
+output += " value=\"";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"rank"), env.opts.autoescape);
+output += "\"";
+;
+}
+output += ">\n        <details data-player=\"";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"index"), env.opts.autoescape);
+output += "\">\n          <summary>\n            ";
+if(!runtime.contextOrFrameLookup(context, frame, "provisional")) {
+output += "<span class=\"place\">";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"rank"), env.opts.autoescape);
+output += "</span>";
+;
+}
+output += "\n            <span class=\"emblem seat-";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"index"), env.opts.autoescape);
+output += "\"><svg aria-hidden=\"true\"><use href=\"#seat-";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"index"), env.opts.autoescape);
+output += "\"/></svg></span>\n            <span>";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"name"), env.opts.autoescape);
+output += "</span>\n            ";
+if(runtime.contextOrFrameLookup(context, frame, "provisional") && runtime.memberLookup((runtime.memberLookup((runtime.memberLookup((t_4),"scores")),runtime.contextOrFrameLookup(context, frame, "end") - 1)),"value") == "–") {
+output += "<small>Ждём взятки</small>";
+;
+}
+output += "\n            <strong>";
+output += runtime.suppressValue(env.getFilter("replace").call(context, env.getFilter("string").call(context, runtime.memberLookup((t_4),"total")),"-","−"), env.opts.autoescape);
+output += "</strong>\n            <svg aria-hidden=\"true\"><use href=\"#down\"/></svg>\n          </summary>\n          ";
+frame = frame.push();
+var t_7 = runtime.memberLookup((t_4),"scores");
+if(t_7) {t_7 = runtime.fromIterator(t_7);
+var t_6 = t_7.length;
+for(var t_5=0; t_5 < t_7.length; t_5++) {
+var t_8 = t_7[t_5];
+frame.set("score", t_8);
+frame.set("loop.index", t_5 + 1);
+frame.set("loop.index0", t_5);
+frame.set("loop.revindex", t_6 - t_5);
+frame.set("loop.revindex0", t_6 - t_5 - 1);
+frame.set("loop.first", t_5 === 0);
+frame.set("loop.last", t_5 === t_6 - 1);
+frame.set("loop.length", t_6);
+output += "\n            <a href=\"?round=";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index"), env.opts.autoescape);
+output += "\">\n              Раунд ";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index"), env.opts.autoescape);
+output += "\n              <strong class=\"";
+output += runtime.suppressValue((runtime.memberLookup((t_8),"loss")?"loss":""), env.opts.autoescape);
+output += "\">";
+output += runtime.suppressValue(runtime.memberLookup((t_8),"value"), env.opts.autoescape);
+output += "</strong>\n              <svg aria-hidden=\"true\"><use href=\"#forward\"/></svg>\n            </a>\n          ";
+;
+}
+}
+frame = frame.pop();
+output += "\n        </details>\n      </li>\n    ";
+;
+}
+}
+frame = frame.pop();
+output += "\n  </ol>\n  ";
+if(runtime.contextOrFrameLookup(context, frame, "provisional")) {
+output += "<p class=\"ranking-note\">Места появятся после проверки взяток.</p>";
+;
+}
+output += "\n";
+;
+}
+else {
+output += "\n  <p>Места игроков появятся после первого раунда.</p>\n";
+;
+}
+output += "\n";
+if(parentTemplate) {
+parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
+} else {
+cb(null, output);
+}
+;
+} catch (e) {
+  cb(runtime.handleError(e, lineno, colno));
+}
+}
+return {
+root: root
+};
+
+})();
+})();
 (function() {(window.nunjucksPrecompiled = window.nunjucksPrecompiled || {})["players-names.njk"] = (function() {
 function root(env, context, frame, runtime, cb) {
 var lineno = 0;
@@ -19,17 +146,21 @@ frame.set("loop.revindex0", t_2 - t_1 - 1);
 frame.set("loop.first", t_1 === 0);
 frame.set("loop.last", t_1 === t_2 - 1);
 frame.set("loop.length", t_2);
-output += "\n<div class=\"field\">\n  <label for=\"player-";
+output += "\n  <label class=\"seat\">\n    <span class=\"emblem seat-";
 output += runtime.suppressValue(t_4, env.opts.autoescape);
-output += "\">Игрок ";
+output += "\" aria-hidden=\"true\"><svg><use href=\"#seat-";
+output += runtime.suppressValue(t_4, env.opts.autoescape);
+output += "\"/></svg></span>\n    <input aria-label=\"Игрок ";
 output += runtime.suppressValue(t_4 + 1, env.opts.autoescape);
-output += "</label>\n  <input id=\"player-";
+output += "\" type=\"text\" name=\"player-";
 output += runtime.suppressValue(t_4, env.opts.autoescape);
-output += "\" required type=\"text\" name=\"player-";
-output += runtime.suppressValue(t_4, env.opts.autoescape);
+output += "\" autocomplete=\"off\"\n      placeholder=\"Игрок ";
+output += runtime.suppressValue(t_4 + 1, env.opts.autoescape);
 output += "\" value=\"";
-output += runtime.suppressValue((runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "players")),t_4)?runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "players")),t_4):"Игрок " + (t_4 + 1)), env.opts.autoescape);
-output += "\" />\n</div>\n";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "players")),t_4) || "", env.opts.autoescape);
+output += "\" enterkeyhint=\"";
+output += runtime.suppressValue((runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"last")?"done":"next"), env.opts.autoescape);
+output += "\"/>\n  </label>\n";
 ;
 }
 }
@@ -58,16 +189,22 @@ var colno = 0;
 var output = "";
 try {
 var parentTemplate = null;
-output += "<div class=\"vertical-stack\">\n  <div class=\"winner vertical-stack\">\n    <img\n      src=\"https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzV0ODc2c2ptbGRzOGNhZ3JucncxMHJrejZyODc0ajhkZG5vY3hwdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0Ex3vQtX5VX2YtAQ/giphy.webp\"\n      alt=\"winner\"\n    />\n    <h2>";
-output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "winner"), env.opts.autoescape);
-output += "</h2>\n  </div>\n  <table>\n    <thead>\n      <tr>\n        <th>Игрок</th>\n        <th>Счет</th>\n      </tr>\n    </thead>\n    <tbody>\n      ";
+output += "<div class=\"victory\">\n  <svg viewBox=\"0 0 160 64\" aria-hidden=\"true\" class=\"prize\">\n    <use href=\"#crown\" x=\"54\" y=\"5\" width=\"52\" height=\"52\"/>\n    <path d=\"M43 36 19 42m22-17-31-3m36-7L29 6m88 30 24 6m-22-17 31-3m-36-7 17-9\"/>\n    <path fill=\"currentColor\" stroke=\"none\" d=\"m44 45 2.5 7 6.5 2-6.5 2-2.5 7-2.5-7-6.5-2 6.5-2Zm72 0 2.5 7 6.5 2-6.5 2-2.5 7-2.5-7-6.5-2 6.5-2Z\"/>\n  </svg>\n  <h1>";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "winners"), env.opts.autoescape);
+output += "</h1>\n  <p>";
+output += runtime.suppressValue((runtime.contextOrFrameLookup(context, frame, "tied")?"Победители":"Победитель"), env.opts.autoescape);
+output += " · <strong>";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "points"), env.opts.autoescape);
+output += "</strong></p>\n</div>\n<div class=\"title-row\">\n  <h2>Итоги игры</h2>\n  <span>";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "rounds"), env.opts.autoescape);
+output += "</span>\n</div>\n<ol class=\"standings\">\n  ";
 frame = frame.push();
-var t_3 = runtime.contextOrFrameLookup(context, frame, "players");
+var t_3 = runtime.contextOrFrameLookup(context, frame, "results");
 if(t_3) {t_3 = runtime.fromIterator(t_3);
 var t_2 = t_3.length;
 for(var t_1=0; t_1 < t_3.length; t_1++) {
 var t_4 = t_3[t_1];
-frame.set("playerData", t_4);
+frame.set("player", t_4);
 frame.set("loop.index", t_1 + 1);
 frame.set("loop.index0", t_1);
 frame.set("loop.revindex", t_2 - t_1);
@@ -75,16 +212,50 @@ frame.set("loop.revindex0", t_2 - t_1 - 1);
 frame.set("loop.first", t_1 === 0);
 frame.set("loop.last", t_1 === t_2 - 1);
 frame.set("loop.length", t_2);
-output += "\n      <tr>\n        <td>";
+output += "\n    <li value=\"";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"rank"), env.opts.autoescape);
+output += "\">\n      <details>\n        <summary>\n          <span class=\"rank\">";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"rank"), env.opts.autoescape);
+output += "</span>\n          <span class=\"emblem seat-";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"index"), env.opts.autoescape);
+output += "\" aria-hidden=\"true\"><svg><use href=\"#seat-";
+output += runtime.suppressValue(runtime.memberLookup((t_4),"index"), env.opts.autoescape);
+output += "\"/></svg></span>\n          <span class=\"name\">";
 output += runtime.suppressValue(runtime.memberLookup((t_4),"name"), env.opts.autoescape);
-output += "</td>\n        <td>";
-output += runtime.suppressValue(runtime.memberLookup((t_4),"score"), env.opts.autoescape);
-output += "</td>\n      </tr>\n      ";
+output += "</span>\n          <strong>";
+output += runtime.suppressValue(env.getFilter("replace").call(context, env.getFilter("string").call(context, runtime.memberLookup((t_4),"total")),"-","−"), env.opts.autoescape);
+output += "</strong>\n          <svg aria-hidden=\"true\"><use href=\"#down\"/></svg>\n        </summary>\n        <ol class=\"breakdown\">\n          ";
+frame = frame.push();
+var t_7 = runtime.memberLookup((t_4),"scores");
+if(t_7) {t_7 = runtime.fromIterator(t_7);
+var t_6 = t_7.length;
+for(var t_5=0; t_5 < t_7.length; t_5++) {
+var t_8 = t_7[t_5];
+frame.set("score", t_8);
+frame.set("loop.index", t_5 + 1);
+frame.set("loop.index0", t_5);
+frame.set("loop.revindex", t_6 - t_5);
+frame.set("loop.revindex0", t_6 - t_5 - 1);
+frame.set("loop.first", t_5 === 0);
+frame.set("loop.last", t_5 === t_6 - 1);
+frame.set("loop.length", t_6);
+output += "\n            <li>Раунд ";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index"), env.opts.autoescape);
+output += " <strong class=\"";
+output += runtime.suppressValue((runtime.memberLookup((t_8),"loss")?"loss":""), env.opts.autoescape);
+output += "\">";
+output += runtime.suppressValue(runtime.memberLookup((t_8),"value"), env.opts.autoescape);
+output += "</strong></li>\n          ";
 ;
 }
 }
 frame = frame.pop();
-output += "\n    </tbody>\n  </table>\n</div>\n";
+output += "\n        </ol>\n      </details>\n    </li>\n  ";
+;
+}
+}
+frame = frame.pop();
+output += "\n</ol>\n";
 if(parentTemplate) {
 parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
 } else {
@@ -108,79 +279,54 @@ var colno = 0;
 var output = "";
 try {
 var parentTemplate = null;
-var macro_t_1 = runtime.makeMacro(
-["roundNumber", "defaultValue"], 
-[], 
-function (l_roundNumber, l_defaultValue, kwargs) {
-var callerFrame = frame;
-frame = new runtime.Frame();
-kwargs = kwargs || {};
-if (Object.prototype.hasOwnProperty.call(kwargs, "caller")) {
-frame.set("caller", kwargs.caller); }
-frame.set("roundNumber", l_roundNumber);
-frame.set("defaultValue", l_defaultValue);
-var t_2 = "";t_2 += "\n  <select name=\"round-";
-t_2 += runtime.suppressValue(l_roundNumber, env.opts.autoescape);
-t_2 += "\" id=\"round-";
-t_2 += runtime.suppressValue(l_roundNumber, env.opts.autoescape);
-t_2 += "\">\n    ";
 frame = frame.push();
-var t_5 = (lineno = 2, colno = 21, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "range"), "range", context, [1,11]));
-if(t_5) {t_5 = runtime.fromIterator(t_5);
-var t_4 = t_5.length;
-for(var t_3=0; t_3 < t_5.length; t_3++) {
-var t_6 = t_5[t_3];
-frame.set("i", t_6);
-frame.set("loop.index", t_3 + 1);
-frame.set("loop.index0", t_3);
-frame.set("loop.revindex", t_4 - t_3);
-frame.set("loop.revindex0", t_4 - t_3 - 1);
-frame.set("loop.first", t_3 === 0);
-frame.set("loop.last", t_3 === t_4 - 1);
-frame.set("loop.length", t_4);
-t_2 += "\n      <option value=\"";
-t_2 += runtime.suppressValue(t_6, env.opts.autoescape);
-t_2 += "\" ";
-if(t_6 == l_defaultValue) {
-t_2 += "selected";
+var t_3 = runtime.contextOrFrameLookup(context, frame, "values");
+if(t_3) {t_3 = runtime.fromIterator(t_3);
+var t_2 = t_3.length;
+for(var t_1=0; t_1 < t_3.length; t_1++) {
+var t_4 = t_3[t_1];
+frame.set("cards", t_4);
+frame.set("loop.index", t_1 + 1);
+frame.set("loop.index0", t_1);
+frame.set("loop.revindex", t_2 - t_1);
+frame.set("loop.revindex0", t_2 - t_1 - 1);
+frame.set("loop.first", t_1 === 0);
+frame.set("loop.last", t_1 === t_2 - 1);
+frame.set("loop.length", t_2);
+output += "\n  <label>\n    <span>Раунд ";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index"), env.opts.autoescape);
+output += "</span>\n    <select name=\"round-";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index0"), env.opts.autoescape);
+output += "\">\n      ";
+frame = frame.push();
+var t_7 = (lineno = 4, colno = 23, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "range"), "range", context, [1,11]));
+if(t_7) {t_7 = runtime.fromIterator(t_7);
+var t_6 = t_7.length;
+for(var t_5=0; t_5 < t_7.length; t_5++) {
+var t_8 = t_7[t_5];
+frame.set("i", t_8);
+frame.set("loop.index", t_5 + 1);
+frame.set("loop.index0", t_5);
+frame.set("loop.revindex", t_6 - t_5);
+frame.set("loop.revindex0", t_6 - t_5 - 1);
+frame.set("loop.first", t_5 === 0);
+frame.set("loop.last", t_5 === t_6 - 1);
+frame.set("loop.length", t_6);
+output += "\n        <option value=\"";
+output += runtime.suppressValue(t_8, env.opts.autoescape);
+output += "\" ";
+if(t_8 == t_4) {
+output += "selected";
 ;
 }
-t_2 += ">";
-t_2 += runtime.suppressValue(t_6, env.opts.autoescape);
-t_2 += "</option>\n    ";
+output += ">";
+output += runtime.suppressValue(t_8, env.opts.autoescape);
+output += "</option>\n      ";
 ;
 }
 }
 frame = frame.pop();
-t_2 += "\n  </select>\n";
-;
-frame = callerFrame;
-return new runtime.SafeString(t_2);
-});
-context.addExport("roundSelector");
-context.setVariable("roundSelector", macro_t_1);
-output += "\n\n";
-frame = frame.push();
-var t_9 = (lineno = 8, colno = 27, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "range"), "range", context, [runtime.contextOrFrameLookup(context, frame, "roundsCount")]));
-if(t_9) {t_9 = runtime.fromIterator(t_9);
-var t_8 = t_9.length;
-for(var t_7=0; t_7 < t_9.length; t_7++) {
-var t_10 = t_9[t_7];
-frame.set("roundNumber", t_10);
-frame.set("loop.index", t_7 + 1);
-frame.set("loop.index0", t_7);
-frame.set("loop.revindex", t_8 - t_7);
-frame.set("loop.revindex0", t_8 - t_7 - 1);
-frame.set("loop.first", t_7 === 0);
-frame.set("loop.last", t_7 === t_8 - 1);
-frame.set("loop.length", t_8);
-output += "\n<div class=\"field\">\n  <label for=\"round-";
-output += runtime.suppressValue(t_10, env.opts.autoescape);
-output += "\">Количество карт в раунде ";
-output += runtime.suppressValue(t_10 + 1, env.opts.autoescape);
-output += "</label>\n  ";
-output += runtime.suppressValue((lineno = 11, colno = 18, runtime.callWrap(macro_t_1, "roundSelector", context, [t_10,(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "initialValue")),t_10)?runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "initialValue")),t_10):t_10 + 1)])), env.opts.autoescape);
-output += "\n</div>\n";
+output += "\n    </select>\n  </label>\n";
 ;
 }
 }
@@ -209,139 +355,110 @@ var colno = 0;
 var output = "";
 try {
 var parentTemplate = null;
-var macro_t_1 = runtime.makeMacro(
-["roundCards", "selected"], 
-[], 
-function (l_roundCards, l_selected, kwargs) {
-var callerFrame = frame;
-frame = new runtime.Frame();
-kwargs = kwargs || {};
-if (Object.prototype.hasOwnProperty.call(kwargs, "caller")) {
-frame.set("caller", kwargs.caller); }
-frame.set("roundCards", l_roundCards);
-frame.set("selected", l_selected);
-var t_2 = "";t_2 += "\n<option value=\"\">-</option>\n";
-frame = frame.push();
-var t_5 = (lineno = 2, colno = 17, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "range"), "range", context, [0,l_roundCards + 1]));
-if(t_5) {t_5 = runtime.fromIterator(t_5);
-var t_4 = t_5.length;
-for(var t_3=0; t_3 < t_5.length; t_3++) {
-var t_6 = t_5[t_3];
-frame.set("i", t_6);
-frame.set("loop.index", t_3 + 1);
-frame.set("loop.index0", t_3);
-frame.set("loop.revindex", t_4 - t_3);
-frame.set("loop.revindex0", t_4 - t_3 - 1);
-frame.set("loop.first", t_3 === 0);
-frame.set("loop.last", t_3 === t_4 - 1);
-frame.set("loop.length", t_4);
-t_2 += "\n  <option value=\"";
-t_2 += runtime.suppressValue(t_6, env.opts.autoescape);
-t_2 += "\" ";
-if(t_6 == l_selected) {
-t_2 += "selected";
+output += "<div class=\"title-row\">\n  <h1>Раунд ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "round") + 1, env.opts.autoescape);
+output += " <span>из ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "rounds"), env.opts.autoescape);
+output += "</span>\n    <button id=\"round-switcher\" type=\"button\" aria-label=\"Выбрать раунд\" aria-controls=\"round-choice\" aria-haspopup=\"dialog\">\n      <svg aria-hidden=\"true\"><use href=\"#down\"/></svg>\n    </button>\n  </h1>\n  <div class=\"hand\">\n    <span class=\"cards\"><svg aria-hidden=\"true\"><use href=\"#cards\"/></svg>";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "cardsLabel"), env.opts.autoescape);
+output += "</span>\n    ";
+if(runtime.contextOrFrameLookup(context, frame, "leadName")) {
+output += "<span class=\"lead\"><svg aria-hidden=\"true\"><use href=\"#flag\"/></svg>Ходит ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "leadName"), env.opts.autoescape);
+output += "</span>";
 ;
 }
-t_2 += ">";
-t_2 += runtime.suppressValue(t_6, env.opts.autoescape);
-t_2 += "</option>\n";
+output += "\n  </div>\n</div>\n<nav class=\"progress\" id=\"rounds\" aria-label=\"Перейти к раунду\">\n  ";
+frame = frame.push();
+var t_3 = (lineno = 12, colno = 19, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "range"), "range", context, [runtime.contextOrFrameLookup(context, frame, "rounds")]));
+if(t_3) {t_3 = runtime.fromIterator(t_3);
+var t_2 = t_3.length;
+for(var t_1=0; t_1 < t_3.length; t_1++) {
+var t_4 = t_3[t_1];
+frame.set("n", t_4);
+frame.set("loop.index", t_1 + 1);
+frame.set("loop.index0", t_1);
+frame.set("loop.revindex", t_2 - t_1);
+frame.set("loop.revindex0", t_2 - t_1 - 1);
+frame.set("loop.first", t_1 === 0);
+frame.set("loop.last", t_1 === t_2 - 1);
+frame.set("loop.length", t_2);
+output += "\n    <button type=\"button\" aria-label=\"Раунд ";
+output += runtime.suppressValue(t_4 + 1, env.opts.autoescape);
+output += "\"\n      ";
+if(t_4 == runtime.contextOrFrameLookup(context, frame, "round")) {
+output += "aria-current=\"step\"";
+;
+}
+output += ">";
+output += runtime.suppressValue(t_4 + 1, env.opts.autoescape);
+output += "</button>\n  ";
 ;
 }
 }
 frame = frame.pop();
-t_2 += " \n";
+output += "\n</nav>\n";
+if(runtime.contextOrFrameLookup(context, frame, "editing")) {
+output += "\n  <p class=\"editing\">Правка раунда · счёт на конец раунда ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "round") + 1, env.opts.autoescape);
+output += "</p>\n";
 ;
-frame = callerFrame;
-return new runtime.SafeString(t_2);
-});
-context.addExport("roundCardsOptions");
-context.setVariable("roundCardsOptions", macro_t_1);
-output += " \n\n";
-var macro_t_7 = runtime.makeMacro(
-["gameData", "playerData"], 
-[], 
-function (l_gameData, l_playerData, kwargs) {
-var callerFrame = frame;
-frame = new runtime.Frame();
-kwargs = kwargs || {};
-if (Object.prototype.hasOwnProperty.call(kwargs, "caller")) {
-frame.set("caller", kwargs.caller); }
-frame.set("gameData", l_gameData);
-frame.set("playerData", l_playerData);
-var t_8 = "";t_8 += "\n<tr data-index=\"";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"index"), env.opts.autoescape);
-t_8 += "\">\n  <td>";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"name"), env.opts.autoescape);
-t_8 += "</td>\n  <td>\n    <select name=\"bet-";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"index"), env.opts.autoescape);
-t_8 += "\">\n      ";
-t_8 += runtime.suppressValue((lineno = 12, colno = 26, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "roundCardsOptions"), "roundCardsOptions", context, [runtime.memberLookup((l_gameData),"roundCards"),runtime.memberLookup((l_playerData),"bet")])), env.opts.autoescape);
-t_8 += "\n    </select>\n  </td>\n  <td>\n    <select name=\"take-";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"index"), env.opts.autoescape);
-t_8 += "\">\n      ";
-t_8 += runtime.suppressValue((lineno = 17, colno = 26, runtime.callWrap(runtime.contextOrFrameLookup(context, frame, "roundCardsOptions"), "roundCardsOptions", context, [runtime.memberLookup((l_gameData),"roundCards"),runtime.memberLookup((l_playerData),"take")])), env.opts.autoescape);
-t_8 += "\n    </select>\n  </td>\n  <td>\n    <input\n      type=\"number\"\n      min=\"0\"\n      max=\"999\"\n      value=\"";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"bonuses"), env.opts.autoescape);
-t_8 += "\"\n      name=\"bonuses-";
-t_8 += runtime.suppressValue(runtime.memberLookup((l_playerData),"index"), env.opts.autoescape);
-t_8 += "\"\n    />\n  </td>\n  <td data-result>0</td>\n</tr>\n";
+}
+output += "\n\n<table class=\"sheet\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Игрок</th>\n      <th scope=\"col\" data-column=\"bet\">Ставка</th>\n      <th scope=\"col\" data-column=\"take\">Взятки</th>\n      <th scope=\"col\">Бонус</th>\n      <th scope=\"col\">Итого";
+if(runtime.contextOrFrameLookup(context, frame, "round") > 0) {
+output += "<small>Раунд</small>";
 ;
-frame = callerFrame;
-return new runtime.SafeString(t_8);
-});
-context.addExport("playerRow");
-context.setVariable("playerRow", macro_t_7);
-output += "\n\n<template id=\"round-header\">\n  Раунд ";
-output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "roundIndex") + 1, env.opts.autoescape);
-output += " <span>(";
-output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "roundCards"), env.opts.autoescape);
-output += " карт)</span>\n</header>\n</template>\n<form id=\"round-form\" class=\"vertical-stack full-width\">\n  <table>\n    <thead>\n      <tr>\n        <th>Игрок</th>\n        <th>Ставка</th>\n        <th>Взятки</th>\n        <th>Бонусы</th>\n        <th>Счет</th>\n      </tr>\n    </thead>\n    <tbody>\n      ";
+}
+output += "</th>\n    </tr>\n  </thead>\n  <tbody>\n    ";
+frame = frame.push();
+var t_7 = runtime.contextOrFrameLookup(context, frame, "players");
+if(t_7) {t_7 = runtime.fromIterator(t_7);
+var t_6 = t_7.length;
+for(var t_5=0; t_5 < t_7.length; t_5++) {
+var t_8 = t_7[t_5];
+frame.set("name", t_8);
+frame.set("loop.index", t_5 + 1);
+frame.set("loop.index0", t_5);
+frame.set("loop.revindex", t_6 - t_5);
+frame.set("loop.revindex0", t_6 - t_5 - 1);
+frame.set("loop.first", t_5 === 0);
+frame.set("loop.last", t_5 === t_6 - 1);
+frame.set("loop.length", t_6);
+output += "\n      ";
 var t_9;
-t_9 = {"roundCards": runtime.contextOrFrameLookup(context, frame, "roundCards"),"roundIndex": runtime.contextOrFrameLookup(context, frame, "roundIndex")};
-frame.set("gameData", t_9, true);
+t_9 = runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "loop")),"index0");
+frame.set("i", t_9, true);
 if(frame.topLevel) {
-context.setVariable("gameData", t_9);
+context.setVariable("i", t_9);
 }
 if(frame.topLevel) {
-context.addExport("gameData", t_9);
+context.addExport("i", t_9);
 }
-output += " ";
-frame = frame.push();
-var t_12 = runtime.contextOrFrameLookup(context, frame, "players");
-if(t_12) {t_12 = runtime.fromIterator(t_12);
-var t_11 = t_12.length;
-for(var t_10=0; t_10 < t_12.length; t_10++) {
-var t_13 = t_12[t_10];
-frame.set("playerData", t_13);
-frame.set("loop.index", t_10 + 1);
-frame.set("loop.index0", t_10);
-frame.set("loop.revindex", t_11 - t_10);
-frame.set("loop.revindex0", t_11 - t_10 - 1);
-frame.set("loop.first", t_10 === 0);
-frame.set("loop.last", t_10 === t_11 - 1);
-frame.set("loop.length", t_11);
-output += " ";
-output += runtime.suppressValue((lineno = 50, colno = 29, runtime.callWrap(macro_t_7, "playerRow", context, [runtime.contextOrFrameLookup(context, frame, "gameData"),t_13])), env.opts.autoescape);
-output += " ";
+output += "\n      <tr data-seat=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "i"), env.opts.autoescape);
+output += "\">\n        <th scope=\"row\">\n          <span class=\"player\">\n            <span class=\"emblem seat-";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "i"), env.opts.autoescape);
+output += "\" aria-hidden=\"true\"><svg><use href=\"#seat-";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "i"), env.opts.autoescape);
+output += "\"/></svg></span>\n            <span>";
+output += runtime.suppressValue(t_8, env.opts.autoescape);
+output += "</span>\n            <svg class=\"leader\" role=\"img\" aria-label=\"Лидер\" hidden><use href=\"#crown\"/></svg>\n          </span>\n        </th>\n        <td><button type=\"button\" data-entry=\"bet\" aria-haspopup=\"dialog\"></button></td>\n        <td><button type=\"button\" data-entry=\"take\" aria-haspopup=\"dialog\"></button></td>\n        <td><button type=\"button\" data-entry=\"bonuses\" aria-haspopup=\"dialog\"></button></td>\n        <td class=\"total\"><span></span><small></small></td>\n      </tr>\n    ";
 ;
 }
 }
 frame = frame.pop();
-output += "\n    </tbody>\n  </table>\n  ";
-if(runtime.contextOrFrameLookup(context, frame, "roundIndex") > 0) {
-output += "\n  <button type=\"button\" id=\"previous-round-button\">Предыдущий раунд</button>\n  ";
+output += "\n  </tbody>\n</table>\n<div class=\"status\">\n  <div class=\"tallies\" aria-live=\"polite\">\n    <div><span id=\"tally-label\"></span> <strong id=\"tally\"></strong></div>\n    <div><span>Сумма ставок</span> <strong id=\"bid-total\"></strong></div>\n  </div>\n  <button type=\"button\" id=\"discard-button\" aria-pressed=\"false\">\n    <svg aria-hidden=\"true\"><use href=\"#kraken\"/></svg><span></span>\n  </button>\n</div>\n<p id=\"feedback\" role=\"status\"></p>\n<aside id=\"ranking\">\n  <h2><svg aria-hidden=\"true\"><use href=\"#trophy\"/></svg>Счёт по раундам</h2>\n  <div id=\"ranking-content\"></div>\n</aside>\n<nav class=\"actions\" aria-label=\"Ход игры\">\n  ";
+if(runtime.contextOrFrameLookup(context, frame, "round") > 0) {
+output += "\n    <a class=\"secondary\" href=\"?round=";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "round"), env.opts.autoescape);
+output += "\" aria-label=\"Назад к раунду ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "round"), env.opts.autoescape);
+output += "\" title=\"Предыдущий раунд\">\n      <svg aria-hidden=\"true\"><use href=\"#back\"/></svg>\n      <span>Раунд ";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "round"), env.opts.autoescape);
+output += "</span>\n    </a>\n  ";
 ;
 }
-output += "\n  ";
-if(runtime.contextOrFrameLookup(context, frame, "roundIndex") < runtime.contextOrFrameLookup(context, frame, "rounds") - 1) {
-output += "\n  <button type=\"submit\">Следующий раунд</button>\n  ";
-;
-}
-else {
-output += "\n  <button type=\"submit\">Завершить игру</button>\n  ";
-;
-}
-output += "\n</form>\n";
+output += "\n  <button class=\"primary\" id=\"next\" type=\"button\">\n    <span></span>\n    <svg aria-hidden=\"true\"><use href=\"#forward\"/></svg>\n  </button>\n</nav>\n<p id=\"saved\"><svg aria-hidden=\"true\"><use href=\"#check\"/></svg>Сохранено на этом устройстве</p>\n";
 if(parentTemplate) {
 parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
 } else {
