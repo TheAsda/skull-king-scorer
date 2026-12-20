@@ -1,24 +1,47 @@
 ---
-title: Skull King Scorer | Новая игра | Игроки
-header: "Игроки"
-layout: "base.njk"
+title: Игроки · Skull King
+layout: base.njk
+stylesheet: /styles/setup.css
 ---
-
-<form
-  id="players-form"
-  class="vertical-stack full-height"
->
- <div class="field">
-    <label for="players-count">Количество игроков</label>
-    <select name="players-count">
+<div class="title-row">
+  <h1>Игроки</h1>
+  <span>Шаг 2 из 2</span>
+</div>
+<p id="format-summary"><svg aria-hidden="true"><use href="#cards"/></svg><span></span></p>
+<form id="players-form">
+  <fieldset>
+    <legend>Количество игроков</legend>
+    <div class="counts">
       {% for i in range(2, 9) %}
-        <option value="{{ i }}" {% if i == 4 %}selected{% endif %}>{{ i }}</option>
+        <label>
+          <input type="radio" name="players-count" value="{{ i }}" {% if i == 4 %}checked{% endif %}/>
+          <span>{{ i }}</span>
+        </label>
       {% endfor %}
-    </select>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Имена по часовой стрелке</legend>
+    <div id="player-names"></div>
+  </fieldset>
+  <div class="lead-setting">
+    <label for="first-lead"><svg aria-hidden="true"><use href="#flag"/></svg>Первый ход</label>
+    <select id="first-lead" aria-describedby="lead-help"></select>
+    <p id="lead-help">Если выбрать игрока, первый ход и начало ввода будут переходить по кругу.</p>
   </div>
-  <div id="player-names" class="vertical-stack hide-empty">
+  <div class="actions">
+    <a class="secondary" href="{{ '/new-game/' | url }}" aria-label="Назад к формату игры">
+      <svg aria-hidden="true"><use href="#back"/></svg>
+    </a>
+    <button class="primary" type="submit">Начать игру <svg aria-hidden="true"><use href="#forward"/></svg></button>
   </div>
-  <button id="next" type="submit">Далее</button>
 </form>
-
-<script src="{{ '/scripts/players.js' | url }}" type="module"></script>
+<dialog id="replace" aria-labelledby="replace-title">
+  <h2 id="replace-title" tabindex="-1" autofocus>Начать новую игру?</h2>
+  <p>Текущая партия и её счёт будут удалены.</p>
+  <div class="actions">
+    <button class="primary" type="button" id="confirm-start">Начать новую игру</button>
+    <button class="quiet" type="button" data-close>Отмена</button>
+  </div>
+</dialog>
+<script type="module" src="{{ '/scripts/players.js' | url }}"></script>

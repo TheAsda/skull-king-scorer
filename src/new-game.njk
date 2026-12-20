@@ -1,29 +1,44 @@
 ---
-title: "Skull King Scorer | Новая игра"
-header: "Новая игра"
-layout: "base.njk"
+title: Новая игра · Skull King
+layout: base.njk
+stylesheet: /styles/setup.css
 ---
-
-<form
-  id="new-game-form"
-  class="vertical-stack full-height"
->
-  <div class="field">
+<div class="title-row">
+  <h1>Новая игра</h1>
+  <span>Шаг 1 из 2</span>
+</div>
+<form id="new-game-form">
+  <fieldset>
+    <legend>Формат игры</legend>
+    {% for mode in [
+      { id: "classic", title: "Классика", text: "10 раундов · от 1 до 10 карт", mark: "1–10" },
+      { id: "short", title: "Пять по пять", text: "5 раундов · по 5 карт", mark: "5×5" },
+      { id: "late", title: "С шестёрки", text: "5 раундов · от 6 до 10 карт", mark: "6–10" },
+      { id: "custom", title: "Свой вариант", text: "Настроить раунды и карты" }
+    ] %}
+      <label class="mode">
+        {% if mode.mark %}
+          <span class="deck" aria-hidden="true">{{ mode.mark }}</span>
+        {% else %}
+          <svg aria-hidden="true"><use href="#cards"/></svg>
+        {% endif %}
+        <span><strong>{{ mode.title }}</strong>{{ mode.text }}</span>
+        <input type="radio" name="format" value="{{ mode.id }}" {% if loop.first %}checked{% endif %}/>
+      </label>
+    {% endfor %}
+  </fieldset>
+  <fieldset id="custom" hidden disabled>
     <label for="rounds-count">Количество раундов</label>
     <select name="rounds-count" id="rounds-count">
       {% for i in range(1, 11) %}
-        <option value="{{ i }}" {% if i == 10 %}selected{% endif %}>{{ i }}</option>
+        <option value="{{ i }}">{{ i }}</option>
       {% endfor %}
     </select>
-  </div>
-  <div id="round-cards" class="vertical-stack hide-empty">
-  </div>
-  <button type="submit">Далее</button>
-  <div class="vertical-stack">
-    <h2>Пресеты</h2>
-    <button type="button" class="preset-button" data-rounds="5" data-cards="{{ [5,5,5,5,5] | dump }}">5 по 5</button>
-    <button type="button" class="preset-button" data-rounds="10" data-cards="{{ [1,2,3,4,5,6,7,8,9,10] | dump }}">от 1 до 10</button>
-    <button type="button" class="preset-button" data-rounds="5" data-cards="{{ [6,7,8,9,10] | dump }}">6,7,8,9,10</button>
+    <p>Карт в каждом раунде</p>
+    <div id="round-cards"></div>
+  </fieldset>
+  <div class="actions">
+    <button class="primary" type="submit">К игрокам <svg aria-hidden="true"><use href="#forward"/></svg></button>
   </div>
 </form>
-<script type="module" src="{{ '/scripts/new-game.js' | url}}"></script>
+<script type="module" src="{{ '/scripts/new-game.js' | url }}"></script>

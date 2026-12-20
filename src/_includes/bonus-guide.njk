@@ -1,0 +1,19 @@
+<details class="bonus-guide">
+  <summary>Бонусы за взятки</summary>
+  <ul>
+    {% for label, points in {
+      'Цветная 14': 10,
+      'Чёрная 14': 20,
+      'Пират взял русалку': 20,
+      'Король взял пирата': 30,
+      'Русалка взяла Короля': 40
+    } %}
+      <li>
+        {% if interactiveBonuses %}<button type="button" value="{{ points }}">{% endif %}
+        <span>{{ label }}</span><b>+{{ points }}</b>
+        {% if interactiveBonuses %}</button>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <p>{{ 'Нажмите на строку, чтобы добавить очки.' if interactiveBonuses else 'Сложите очки за каждую такую карту. В разных изданиях бонусы могут отличаться.' }}</p>
+</details>

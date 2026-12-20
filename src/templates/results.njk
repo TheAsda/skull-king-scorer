@@ -1,25 +1,33 @@
-<div class="vertical-stack">
-  <div class="winner vertical-stack">
-    <img
-      src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzV0ODc2c2ptbGRzOGNhZ3JucncxMHJrejZyODc0ajhkZG5vY3hwdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0Ex3vQtX5VX2YtAQ/giphy.webp"
-      alt="winner"
-    />
-    <h2>{{ winner }}</h2>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Игрок</th>
-        <th>Счет</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for playerData in players %}
-      <tr>
-        <td>{{ playerData.name }}</td>
-        <td>{{ playerData.score }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="victory">
+  <svg viewBox="0 0 160 64" aria-hidden="true" class="prize">
+    <use href="#crown" x="54" y="5" width="52" height="52"/>
+    <path d="M43 36 19 42m22-17-31-3m36-7L29 6m88 30 24 6m-22-17 31-3m-36-7 17-9"/>
+    <path fill="currentColor" stroke="none" d="m44 45 2.5 7 6.5 2-6.5 2-2.5 7-2.5-7-6.5-2 6.5-2Zm72 0 2.5 7 6.5 2-6.5 2-2.5 7-2.5-7-6.5-2 6.5-2Z"/>
+  </svg>
+  <h1>{{ winners }}</h1>
+  <p>{{ 'Победители' if tied else 'Победитель' }} · <strong>{{ points }}</strong></p>
 </div>
+<div class="title-row">
+  <h2>Итоги игры</h2>
+  <span>{{ rounds }}</span>
+</div>
+<ol class="standings">
+  {% for player in results %}
+    <li value="{{ player.rank }}">
+      <details>
+        <summary>
+          <span class="rank">{{ player.rank }}</span>
+          <span class="emblem seat-{{ player.index }}" aria-hidden="true"><svg><use href="#seat-{{ player.index }}"/></svg></span>
+          <span class="name">{{ player.name }}</span>
+          <strong>{{ player.total | string | replace('-', '−') }}</strong>
+          <svg aria-hidden="true"><use href="#down"/></svg>
+        </summary>
+        <ol class="breakdown">
+          {% for score in player.scores %}
+            <li>Раунд {{ loop.index }} <strong class="{{ 'loss' if score.loss }}">{{ score.value }}</strong></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </li>
+  {% endfor %}
+</ol>

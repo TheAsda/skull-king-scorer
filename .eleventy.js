@@ -76,6 +76,23 @@ export default (eleventyConfig) => {
   //#endregion
 
   eleventyConfig.addPassthroughCopy('./src/assets/**/*.png');
+  eleventyConfig.addPassthroughCopy('./src/assets/**/*.webp');
+  eleventyConfig.addPassthroughCopy({
+    'node_modules/nunjucks/browser/nunjucks-slim.min.js': 'scripts/nunjucks-slim.min.js',
+    'node_modules/nunjucks/LICENSE': 'scripts/nunjucks-LICENSE.txt',
+  });
+  for (const font of ['alegreya', 'golos-text']) {
+    const dir = `node_modules/@fontsource-variable/${font}`;
+    eleventyConfig.addPassthroughCopy({
+      [`${dir}/LICENSE`]: `assets/fonts/${font}-LICENSE.txt`,
+    });
+    for (const subset of ['cyrillic', 'latin']) {
+      const filename = `${font}-${subset}-wght-normal.woff2`;
+      eleventyConfig.addPassthroughCopy({
+        [`${dir}/files/${filename}`]: `assets/fonts/${filename}`,
+      });
+    }
+  }
   eleventyConfig.addWatchTarget('./src/assets');
 
   return {

@@ -1,9 +1,114 @@
 ---
-title: "Skull King Scorer | Игра"
-layout: "base.njk"
-header: "Игра"
+title: Игра · Skull King
+layout: base.njk
+stylesheet: /styles/game.css
 ---
-
-<link rel="stylesheet" href="{{ '/styles/game.css' | url }}" />
-<div id="round" class="vertical-stack full-width"></div>
+<div id="round"></div>
+<dialog id="round-choice" aria-labelledby="choose-round-title">
+  <div class="dialog-head">
+    <h2 id="choose-round-title" tabindex="-1" autofocus>Выбрать раунд</h2>
+    <button type="button" class="quiet" aria-label="Закрыть" data-close>
+      <svg aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+</dialog>
+<dialog id="picker" aria-labelledby="picker-title" aria-describedby="picker-label">
+  <div class="dialog-head">
+    <span id="picker-emblem" class="emblem"><svg aria-hidden="true"><use/></svg></span>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="picker-title" tabindex="-1"></h2>
+      <p id="picker-label"></p>
+      <p id="remaining" hidden></p>
+    </div>
+    <button type="button" class="quiet" aria-label="Закрыть" data-close>
+      <svg aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <div id="numbers"></div>
+  <div class="picker-options">
+    <button id="zero-rest" type="button" class="quiet" hidden>Остальным — 0</button>
+    <button id="adjust-tricks" type="button" class="quiet" hidden>
+      <svg aria-hidden="true"><use href="#transfer"/></svg><span></span>
+    </button>
+  </div>
+  <div class="picker-nav">
+    <button type="button" class="quiet" id="prior-seat" aria-label="Предыдущий игрок">
+      <svg aria-hidden="true"><use href="#back"/></svg>
+    </button>
+    <div>
+      <span id="position"></span>
+      <small id="up-next"></small>
+    </div>
+    <button type="button" class="quiet" id="next-seat" aria-label="Следующий игрок">
+      <svg aria-hidden="true"><use href="#forward"/></svg>
+    </button>
+  </div>
+  <button id="clear" type="button" class="quiet">Очистить</button>
+</dialog>
+<dialog id="correction" aria-labelledby="correction-title">
+  <div class="dialog-head">
+    <h2 id="correction-title" tabindex="-1" autofocus>Исправить взятки</h2>
+    <button class="quiet" type="button" aria-label="Закрыть" data-close>
+      <svg aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <p id="difference"></p>
+  <button type="button" id="confirm-discard" class="secondary">
+    <svg aria-hidden="true"><use href="#kraken"/></svg>
+    <span></span>
+  </button>
+  <div id="correct-players"></div>
+</dialog>
+<dialog id="bonus" aria-labelledby="bonus-title">
+  <div class="dialog-head">
+    <span id="bonus-emblem" class="emblem"><svg aria-hidden="true"><use/></svg></span>
+    <div>
+      <h2 id="bonus-title" tabindex="-1" autofocus></h2>
+      <p id="base-points"></p>
+    </div>
+    <button class="quiet" type="button" aria-label="Закрыть" data-close>
+      <svg aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <form id="bonus-form">
+    <div class="bonus-field">
+      <div>
+        <label for="amount">Бонусы за карты</label>
+        <p id="sum-parts">Введите или сложите</p>
+      </div>
+      <input type="number" inputmode="numeric" placeholder="0" min="0" max="999" id="amount" aria-describedby="amount-error" />
+    </div>
+    <p class="error" id="amount-error" role="status"></p>
+    <div class="increments">
+      {% for n in [10, 20, 30, 40, 50] %}
+        <button type="button" value="{{ n }}">+{{ n }}</button>
+      {% endfor %}
+    </div>
+    {% set interactiveBonuses = true %}
+    {% include "bonus-guide.njk" %}
+    <p class="round-preview">Итого за раунд <output id="round-preview" for="amount"></output></p>
+    <div class="actions">
+      <button id="subtract" type="button" class="secondary">Отменить</button>
+      <button id="reset" type="button" class="quiet">Сбросить</button>
+      <button type="submit" class="primary">Готово</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title" tabindex="-1" autofocus>Завершить игру?</h2>
+  <p>Проверьте взятки и бонусы. Исправить счёт можно и в итогах, пока не началась новая игра.</p>
+  <div class="actions">
+    <button id="confirm-finish" type="button" class="primary">Показать результаты</button>
+    <button type="button" class="quiet" data-close>Вернуться к счёту</button>
+  </div>
+</dialog>
+<dialog id="history" aria-labelledby="history-title">
+  <div class="dialog-head">
+    <h2 id="history-title" tabindex="-1" autofocus>Счёт по раундам</h2>
+    <button class="quiet" type="button" aria-label="Закрыть" data-close>
+      <svg aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <div id="history-content"></div>
+</dialog>
 <script type="module" src="{{ '/scripts/game.js' | url }}"></script>

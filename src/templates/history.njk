@@ -1,0 +1,33 @@
+{% if end %}
+  {% if provisional %}
+    <p class="provisional">Раунд {{ end }} · идёт подсчёт</p>
+  {% else %}
+    <p>После {{ end }}-го раунда</p>
+  {% endif %}
+  <ol class="ranking">
+    {% for player in results %}
+      <li{% if not provisional %} value="{{ player.rank }}"{% endif %}>
+        <details data-player="{{ player.index }}">
+          <summary>
+            {% if not provisional %}<span class="place">{{ player.rank }}</span>{% endif %}
+            <span class="emblem seat-{{ player.index }}"><svg aria-hidden="true"><use href="#seat-{{ player.index }}"/></svg></span>
+            <span>{{ player.name }}</span>
+            {% if provisional and player.scores[end - 1].value == '–' %}<small>Ждём взятки</small>{% endif %}
+            <strong>{{ player.total | string | replace('-', '−') }}</strong>
+            <svg aria-hidden="true"><use href="#down"/></svg>
+          </summary>
+          {% for score in player.scores %}
+            <a href="?round={{ loop.index }}">
+              Раунд {{ loop.index }}
+              <strong class="{{ 'loss' if score.loss }}">{{ score.value }}</strong>
+              <svg aria-hidden="true"><use href="#forward"/></svg>
+            </a>
+          {% endfor %}
+        </details>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if provisional %}<p class="ranking-note">Места появятся после проверки взяток.</p>{% endif %}
+{% else %}
+  <p>Места игроков появятся после первого раунда.</p>
+{% endif %}
