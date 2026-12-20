@@ -1,62 +1,47 @@
-import './nunjucks-init.js';
-import { GameData } from './game-data.js';
+import { draft, formats, saveDraft } from './setup.js';
 import { getUrl } from './url.js';
-import { withTransition } from './view-transition.js';
-
-GameData.stopPreviousGame();
 
 const form = document.querySelector<HTMLFormElement>('#new-game-form')!;
-const roundCardsSection = form.querySelector('#round-cards')!;
-const roundsSelector = form.querySelector<HTMLSelectElement>(
-  '[name="rounds-count"]'
-)!;
+const custom = form.querySelector<HTMLFieldSetElement>('#custom')!;
+const rounds = form.querySelector<HTMLSelectElement>('#rounds-count')!;
+const fields = form.querySelector<HTMLElement>('#round-cards')!;
+const options = form.querySelectorAll<HTMLInputElement>('[name="format"]');
 
-const gameState = GameData.state;
+const preset = Object.entries(formats).find(([, cards]) =>
+  cards.length === draft.cards.length && cards.every((n, i) => draft.cards[i] === n)
+);
+const customCards = [...draft.cards];
+rounds.value = String(customCards.length);
 
-const roundsCount = gameState.roundsCards.length;
-if (roundsCount !== 0) {
-  roundsSelector.value = roundsCount.toString();
+function renderCards() {
+  const values = Array.from({ length: Number(rounds.value) }, (_, i) => customCards[i] ?? i + 1);
+  fields.innerHTML = nunjucks.render('round-cards.njk', { values });
 }
 
-function nextStep() {
-  location.href = getUrl('/players');
+function selectFormat(id: string) {
+  custom.hidden = custom.disabled = id !== 'custom';
+  const values = Array.from(fields.querySelectorAll('select'), field => Number(field.value));
+  draft.cards = id === 'custom' ? values : [...formats[id as keyof typeof formats]];
+  saveDraft();
 }
 
-function renderRoundCards(roundsCount: number, initialValue: number[] = []) {
-  withTransition(() => {
-    roundCardsSection.innerHTML = nunjucks.render('round-cards.njk', {
-      roundsCount,
-      initialValue,
-    });
-  });
+renderCards();
+for (const option of options) {
+  option.checked = option.value === (preset?.[0] ?? 'custom');
+  option.addEventListener('change', () => selectFormat(option.value));
 }
+selectFormat(preset?.[0] ?? 'custom');
 
-roundsSelector.addEventListener('change', () => {
-  const roundsCount = Number(roundsSelector.value);
-  renderRoundCards(roundsCount);
+rounds.addEventListener('change', () => {
+  renderCards();
+  selectFormat('custom');
 });
-
-renderRoundCards(Number(roundsSelector.value), gameState.roundsCards);
-
-document
-  .querySelectorAll<HTMLButtonElement>('.preset-button')
-  .values()
-  .forEach((button) => {
-    const rounds = Number(button.dataset.rounds);
-    const cards = JSON.parse(button.dataset.cards ?? '[]');
-    button.addEventListener('click', () => {
-      form['rounds-count'].value = rounds.toString();
-      renderRoundCards(rounds, cards);
-    });
-  });
+fields.addEventListener('change', () => {
+  selectFormat('custom');
+  customCards.splice(0, draft.cards.length, ...draft.cards);
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const formData = new FormData(form);
-  const roundsCount = Number(formData.get('rounds-count'));
-  const roundsCards = Array.from(Array(roundsCount), (_, i) => {
-    return Number(formData.get(`round-${i}`));
-  });
-  GameData.fillRoundsData(roundsCards);
-  nextStep();
+  location.href = getUrl('/players/');
 });

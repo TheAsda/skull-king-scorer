@@ -1,15 +1,29 @@
 ---
-title: Skull King Scorer | Результаты
-header: "Результаты"
-layout: "base.njk"
+title: Результаты · Skull King
+layout: base.njk
+stylesheet: /styles/results.css
 ---
-
-<div class="vertical-stack">
-  <div id="results"></div>
-  <div class="vertical-stack">
-    <a class="btn" href="{{ '/' | url }}">Главная</a>
-    <a id="new-game" class="btn" href="{{ '/new-game' | url }}">Новая игра</a>
+<div id="results"></div>
+<nav class="actions">
+  <button class="primary" type="button" id="again">
+    <svg aria-hidden="true"><use href="#repeat"/></svg>Сыграть ещё раз
+  </button>
+  <a class="secondary" href="{{ '/new-game/' | url }}">
+    <svg aria-hidden="true"><use href="#add"/></svg>Новая игра
+  </a>
+  <div class="result-links">
+    <button class="quiet" type="button" id="revise">
+      <svg aria-hidden="true"><use href="#pencil"/></svg>Исправить счёт
+    </button>
+    <a class="quiet" href="{{ '/' | url }}">На главную</a>
   </div>
-</div>
-<link rel="stylesheet" href="{{ '/styles/results.css' | url }}" />
+</nav>
+<dialog id="replay" aria-labelledby="replay-title">
+  <h2 id="replay-title" tabindex="-1" autofocus>Сыграть тем же составом?</h2>
+  <p>Игроки и формат останутся прежними. Счёт обнулится, а результаты этой партии будут удалены.</p>
+  <div class="actions">
+    <button class="primary" type="button" id="confirm-replay">Начать с нуля</button>
+    <button class="quiet" type="button" data-close>Отмена</button>
+  </div>
+</dialog>
 <script src="{{ '/scripts/results.js' | url }}" type="module"></script>

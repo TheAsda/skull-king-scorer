@@ -1,11 +1,27 @@
 ---
-title: Skull King Scorer
-layout: "base.njk"
+title: Skull King · Счётчик очков
+layout: base.njk
+home: true
+stylesheet: /styles/home.css
 ---
-
-<div class="vertical-stack full-height">
-  <a class="btn" href="{{ '/new-game' | url }}" id="new-game-button">Новая игра</a>
-  <a class="btn hidden" href="{{ '/results' | url }}" id="results-button">Результаты последней игры</a>
-  <a class="btn hidden" href="{{ '/game' | url }}" id="continue-button">Продолжить игру</a>
+<div class="seascape" aria-hidden="true"></div>
+<div class="menu">
+  <h1>Skull King</h1>
+  <div class="ornament">Счётчик очков</div>
+  <div class="actions">
+    <a class="primary" href="{{ '/game/' | url }}" id="continue-button" hidden>
+      Продолжить игру <svg aria-hidden="true"><use href="#forward"/></svg>
+    </a>
+    <p id="progress" hidden></p>
+    <a class="primary" href="{{ '/new-game/' | url }}" id="new-game-button">
+      <svg aria-hidden="true"><use href="#add"/></svg>Новая игра
+    </a>
+    <a class="secondary" href="{{ '/results/' | url }}" id="results-button" hidden>
+      <svg aria-hidden="true"><use href="#trophy"/></svg>Итоги последней игры
+    </a>
+  </div>
+  <button type="button" class="quiet" data-help>
+    <svg aria-hidden="true"><use href="#book"/></svg>Как считать очки
+  </button>
 </div>
 <script src="{{ '/scripts/home.js' | url }}" type="module"></script>

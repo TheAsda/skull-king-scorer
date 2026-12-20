@@ -1,62 +1,77 @@
-{% macro roundCardsOptions(roundCards, selected) %}
-<option value="">-</option>
-{% for i in range(0, roundCards + 1) %}
-  <option value="{{ i }}" {% if i == selected %}selected{% endif %}>{{ i }}</option>
-{% endfor %} 
-{% endmacro %} 
+<div class="title-row">
+  <h1>Раунд {{ round + 1 }} <span>из {{ rounds }}</span>
+    <button id="round-switcher" type="button" aria-label="Выбрать раунд" aria-controls="round-choice" aria-haspopup="dialog">
+      <svg aria-hidden="true"><use href="#down"/></svg>
+    </button>
+  </h1>
+  <div class="hand">
+    <span class="cards"><svg aria-hidden="true"><use href="#cards"/></svg>{{ cardsLabel }}</span>
+    {% if leadName %}<span class="lead"><svg aria-hidden="true"><use href="#flag"/></svg>Ходит {{ leadName }}</span>{% endif %}
+  </div>
+</div>
+<nav class="progress" id="rounds" aria-label="Перейти к раунду">
+  {% for n in range(rounds) %}
+    <button type="button" aria-label="Раунд {{ n + 1 }}"
+      {% if n == round %}aria-current="step"{% endif %}>{{ n + 1 }}</button>
+  {% endfor %}
+</nav>
+{% if editing %}
+  <p class="editing">Правка раунда · счёт на конец раунда {{ round + 1 }}</p>
+{% endif %}
 
-{% macro playerRow(gameData, playerData) %}
-<tr data-index="{{ playerData.index }}">
-  <td>{{ playerData.name }}</td>
-  <td>
-    <select name="bet-{{ playerData.index }}">
-      {{ roundCardsOptions(gameData.roundCards, playerData.bet) }}
-    </select>
-  </td>
-  <td>
-    <select name="take-{{ playerData.index }}">
-      {{ roundCardsOptions(gameData.roundCards, playerData.take) }}
-    </select>
-  </td>
-  <td>
-    <input
-      type="number"
-      min="0"
-      max="999"
-      value="{{ playerData.bonuses }}"
-      name="bonuses-{{ playerData.index }}"
-    />
-  </td>
-  <td data-result>0</td>
-</tr>
-{% endmacro %}
-
-<template id="round-header">
-  Раунд {{ roundIndex + 1 }} <span>({{ roundCards }} карт)</span>
-</header>
-</template>
-<form id="round-form" class="vertical-stack full-width">
-  <table>
-    <thead>
-      <tr>
-        <th>Игрок</th>
-        <th>Ставка</th>
-        <th>Взятки</th>
-        <th>Бонусы</th>
-        <th>Счет</th>
+<table class="sheet">
+  <thead>
+    <tr>
+      <th scope="col">Игрок</th>
+      <th scope="col" data-column="bet">Ставка</th>
+      <th scope="col" data-column="take">Взятки</th>
+      <th scope="col">Бонус</th>
+      <th scope="col">Итого{% if round > 0 %}<small>Раунд</small>{% endif %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for name in players %}
+      {% set i = loop.index0 %}
+      <tr data-seat="{{ i }}">
+        <th scope="row">
+          <span class="player">
+            <span class="emblem seat-{{ i }}" aria-hidden="true"><svg><use href="#seat-{{ i }}"/></svg></span>
+            <span>{{ name }}</span>
+            <svg class="leader" role="img" aria-label="Лидер" hidden><use href="#crown"/></svg>
+          </span>
+        </th>
+        <td><button type="button" data-entry="bet" aria-haspopup="dialog"></button></td>
+        <td><button type="button" data-entry="take" aria-haspopup="dialog"></button></td>
+        <td><button type="button" data-entry="bonuses" aria-haspopup="dialog"></button></td>
+        <td class="total"><span></span><small></small></td>
       </tr>
-    </thead>
-    <tbody>
-      {% set gameData = { roundCards: roundCards, roundIndex: roundIndex } %} {% for playerData in
-      players %} {{ playerRow(gameData, playerData) }} {% endfor %}
-    </tbody>
-  </table>
-  {% if roundIndex > 0 %}
-  <button type="button" id="previous-round-button">Предыдущий раунд</button>
+    {% endfor %}
+  </tbody>
+</table>
+<div class="status">
+  <div class="tallies" aria-live="polite">
+    <div><span id="tally-label"></span> <strong id="tally"></strong></div>
+    <div><span>Сумма ставок</span> <strong id="bid-total"></strong></div>
+  </div>
+  <button type="button" id="discard-button" aria-pressed="false">
+    <svg aria-hidden="true"><use href="#kraken"/></svg><span></span>
+  </button>
+</div>
+<p id="feedback" role="status"></p>
+<aside id="ranking">
+  <h2><svg aria-hidden="true"><use href="#trophy"/></svg>Счёт по раундам</h2>
+  <div id="ranking-content"></div>
+</aside>
+<nav class="actions" aria-label="Ход игры">
+  {% if round > 0 %}
+    <a class="secondary" href="?round={{ round }}" aria-label="Назад к раунду {{ round }}" title="Предыдущий раунд">
+      <svg aria-hidden="true"><use href="#back"/></svg>
+      <span>Раунд {{ round }}</span>
+    </a>
   {% endif %}
-  {% if roundIndex < rounds - 1 %}
-  <button type="submit">Следующий раунд</button>
-  {% else %}
-  <button type="submit">Завершить игру</button>
-  {% endif %}
-</form>
+  <button class="primary" id="next" type="button">
+    <span></span>
+    <svg aria-hidden="true"><use href="#forward"/></svg>
+  </button>
+</nav>
+<p id="saved"><svg aria-hidden="true"><use href="#check"/></svg>Сохранено на этом устройстве</p>

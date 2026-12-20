@@ -1,6 +1,7 @@
 {% for i in range(playersCount) %}
-<div class="field">
-  <label for="player-{{ i }}">Игрок {{ i + 1 }}</label>
-  <input id="player-{{ i }}" required type="text" name="player-{{ i }}" value="{{ players[i] if players[i] else "Игрок " + (i + 1) }}" />
-</div>
+  <label class="seat">
+    <span class="emblem seat-{{ i }}" aria-hidden="true"><svg><use href="#seat-{{ i }}"/></svg></span>
+    <input aria-label="Игрок {{ i + 1 }}" type="text" name="player-{{ i }}" autocomplete="off"
+      placeholder="Игрок {{ i + 1 }}" value="{{ players[i] or '' }}" enterkeyhint="{{ 'done' if loop.last else 'next' }}"/>
+  </label>
 {% endfor %}

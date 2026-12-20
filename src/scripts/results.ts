@@ -1,34 +1,32 @@
-import './nunjucks-init.js';
 import { GameData } from './game-data.js';
-import { calculateTotalScore } from './calculation.js';
+import { standings } from './calculation.js';
 import { getUrl } from './url.js';
+import { count } from './labels.js';
 
-const { players, gameFinished } = GameData.state;
+const { players, roundsCards, gameFinished } = GameData.state;
 
 if (!gameFinished) {
-  location.href = getUrl('/game');
-}
+  location.replace(getUrl('/game/'));
+} else {
+  const results = standings(roundsCards.length);
+  const top = results[0].total;
+  const winners = results.filter(player => player.rank === 1);
 
-const results = [];
-for (let i = 0; i < players.length; i++) {
-  const name = players[i];
-  const score = calculateTotalScore(i);
-
-  results.push({ name, score });
-}
-
-results.sort((a, b) => b.score - a.score);
-
-const winnerScore = results[0].score;
-const winners = results.filter(({ score }) => score === winnerScore);
-
-document.querySelector('#results')!.innerHTML = nunjucks.render('results.njk', {
-  winner: winners.map(({ name }) => name).join(', '),
-  players: results,
-});
-
-document
-  .querySelector<HTMLAnchorElement>('#new-game')!
-  .addEventListener('click', () => {
-    GameData.newGame();
+  document.querySelector('#results')!.innerHTML = nunjucks.render('results.njk', {
+    winners: winners.map(player => player.name).join(', '),
+    tied: winners.length > 1,
+    points: count(top, 'очко', 'очка', 'очков'),
+    results,
+    rounds: count(roundsCards.length, 'раунд', 'раунда', 'раундов'),
   });
+  const replay = document.querySelector<HTMLDialogElement>('#replay')!;
+  document.querySelector('#revise')!.addEventListener('click', () => {
+    if (GameData.reopen()) location.replace(getUrl('/game/'));
+  });
+  document.querySelector('#again')!.addEventListener('click', () => replay.showModal());
+  document.querySelector('#confirm-replay')!.addEventListener('click', () => {
+    if (GameData.startGame(players, roundsCards, GameData.state.firstLead)) {
+      location.replace(getUrl('/game/'));
+    }
+  });
+}

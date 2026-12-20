@@ -19,12 +19,17 @@
   },
   "scripts": {
     "build": "npx @11ty/eleventy --pathprefix=skull-king-scorer",
-    "dev": "npx @11ty/eleventy --serve"
+    "dev": "npx @11ty/eleventy --serve",
+    "test": "npm run build && node --test"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.1",
     "@11ty/eleventy-img": "^6.0.4",
+    "@fontsource-variable/alegreya": "^5.3.1",
+    "@fontsource-variable/golos-text": "^5.3.1",
     "esbuild": "^0.25.5",
+    "jsdom": "^26.1.0",
+    "nunjucks": "^3.2.4",
     "undici-types": "^7.10.0"
   },
   "dependencies": {
