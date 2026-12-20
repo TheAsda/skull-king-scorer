@@ -21,7 +21,7 @@ function renderCards() {
 function selectFormat(id: string) {
   custom.hidden = custom.disabled = id !== 'custom';
   const values = Array.from(fields.querySelectorAll('select'), field => Number(field.value));
-  draft.cards = id === 'custom' ? values : formats[id as keyof typeof formats];
+  draft.cards = id === 'custom' ? values : [...formats[id as keyof typeof formats]];
   saveDraft();
 }
 

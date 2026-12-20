@@ -28,6 +28,7 @@
     "@fontsource-variable/alegreya": "^5.3.1",
     "@fontsource-variable/golos-text": "^5.3.1",
     "esbuild": "^0.25.5",
+    "jsdom": "^26.1.0",
     "nunjucks": "^3.2.4",
     "undici-types": "^7.10.0"
   },

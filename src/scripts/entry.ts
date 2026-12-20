@@ -86,7 +86,7 @@ export function setupEntry(round: number, update: () => void, correctTricks: (re
     if (value !== null && numbers.querySelector<HTMLButtonElement>(`[value="${value}"]`)!.disabled) return;
     const wasEmpty = entry()[field] === null;
     const data = { ...entry(), [field]: value };
-    GameData.savePlayer(round, seat, data);
+    if (!GameData.savePlayer(round, seat, data)) return;
     update();
     // Collect a whole column in seating order. A correction changes only one cell.
     const next = nextBlank();
@@ -112,7 +112,7 @@ export function setupEntry(round: number, update: () => void, correctTricks: (re
     correctTricks(valid && availableTricks(round, seat) < expected ? seat : undefined);
   });
   zeroRest.addEventListener('click', () => {
-    GameData.fillZeroTricks(round);
+    if (!GameData.fillZeroTricks(round)) return;
     update();
     picker.close();
   });
@@ -133,14 +133,12 @@ export function setupEntry(round: number, update: () => void, correctTricks: (re
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (!/^\d$/.test(event.key) || Number(event.key) > cards) return;
     event.preventDefault();
-    // In a ten-card hand, let the scorer finish typing 10 before moving seats.
-    if (cards === 10 && event.key === '1') {
+    // Only wait for a second digit if ten is still a possible value.
+    if (event.key === '1' && numbers.querySelector('[value="10"]:enabled')) {
       const one = numbers.querySelector<HTMLButtonElement>('[value="1"]')!;
-      if (one.disabled) return;
       one.focus();
       pendingOne = true;
-      upNext.textContent = numbers.querySelector<HTMLButtonElement>('[value="10"]')!.disabled
-        ? 'Enter — 1' : 'Enter — 1 · 0 — 10';
+      upNext.textContent = 'Enter — 1 · 0 — 10';
       return;
     }
     const ten = pendingOne && event.key === '0';
@@ -200,7 +198,7 @@ export function setupEntry(round: number, update: () => void, correctTricks: (re
   amount.addEventListener('focus', () => amount.select());
   bonus.querySelector('form')!.addEventListener('submit', (event) => {
     event.preventDefault();
-    GameData.savePlayer(round, seat, { ...entry(), bonuses: Number(amount.value) });
+    if (!GameData.savePlayer(round, seat, { ...entry(), bonuses: Number(amount.value) })) return;
     update();
     bonus.close();
   });

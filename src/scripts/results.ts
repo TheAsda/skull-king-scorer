@@ -21,12 +21,12 @@ if (!gameFinished) {
   });
   const replay = document.querySelector<HTMLDialogElement>('#replay')!;
   document.querySelector('#revise')!.addEventListener('click', () => {
-    GameData.reopen();
-    location.replace(getUrl('/game/'));
+    if (GameData.reopen()) location.replace(getUrl('/game/'));
   });
   document.querySelector('#again')!.addEventListener('click', () => replay.showModal());
   document.querySelector('#confirm-replay')!.addEventListener('click', () => {
-    GameData.startGame(players, roundsCards, GameData.state.firstLead);
-    location.replace(getUrl('/game/'));
+    if (GameData.startGame(players, roundsCards, GameData.state.firstLead)) {
+      location.replace(getUrl('/game/'));
+    }
   });
 }

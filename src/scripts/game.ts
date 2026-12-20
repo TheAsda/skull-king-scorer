@@ -84,7 +84,7 @@ function showRound(round: number) {
       button.addEventListener('click', () => {
         correction.close();
         if (transfer) {
-          GameData.transferTrick(round, i, recipient);
+          if (!GameData.transferTrick(round, i, recipient)) return;
           update();
           picker.close();
         } else {
@@ -128,7 +128,7 @@ function showRound(round: number) {
         const key = button.dataset.entry as keyof RoundData;
         const label = { bet: 'Ставка', take: 'Взятки', bonuses: 'Бонусы' }[key];
         const value = data?.[key];
-        button.disabled = (key === 'bonuses' && !exact) || (key === 'take' && bidding && value == null);
+        button.disabled = (key === 'bonuses' && !exact) || (key === 'take' && bidding);
         button.classList.toggle('empty', value == null);
         button.textContent = key === 'bonuses'
           ? exact ? value ? signed(value) : '+' : '–'
@@ -191,7 +191,7 @@ function showRound(round: number) {
       bidding ? 'Внести ставки' :
       !complete ? 'Внести взятки' :
       !valid ? 'Проверить взятки' :
-      reviewing && roundsCards.every((_, i) => roundStatus(i).valid) ? 'К итогам' :
+      reviewing && GameData.allRoundsValid ? 'К итогам' :
       editing ? `К раунду ${latest + 1}` :
       last ? 'Завершить игру' : 'Следующий раунд';
   }
@@ -218,9 +218,10 @@ function showRound(round: number) {
   });
 
   function setDiscarded(amount: number) {
-    GameData.setDiscarded(round, amount);
+    if (!GameData.setDiscarded(round, amount)) return false;
     update();
     if (feedback.classList.contains('error')) feedback.scrollIntoView({ block: 'nearest' });
+    return true;
   }
   discardButton.addEventListener('click', () => {
     const { discarded, pendingDiscards } = roundStatus(round);
@@ -229,7 +230,7 @@ function showRound(round: number) {
     else setDiscarded(1);
   });
   confirmDiscard.addEventListener('click', () => {
-    setDiscarded(roundStatus(round).pendingDiscards);
+    if (!setDiscarded(roundStatus(round).pendingDiscards)) return;
     correction.close();
     picker.close();
   });
@@ -241,22 +242,19 @@ function showRound(round: number) {
     if (take !== -1) return edit(take, 'take');
     if (!roundStatus(round).valid) {
       correctTricks();
-    } else if (reviewing && roundsCards.every((_, i) => roundStatus(i).valid)) {
-      GameData.markComplete();
-      location.replace(getUrl('/results/'));
+    } else if (reviewing && GameData.allRoundsValid) {
+      if (GameData.markComplete()) location.replace(getUrl('/results/'));
     } else if (editing) {
       location.search = `?round=${GameData.currentRound + 1}`;
     } else if (last) {
       finish.showModal();
-    } else {
-      GameData.advance(round);
+    } else if (GameData.advance(round)) {
       location.search = `?round=${round + 2}`;
     }
   });
 
   finish.querySelector('#confirm-finish')!.addEventListener('click', () => {
-    GameData.markComplete();
-    location.href = getUrl('/results/');
+    if (GameData.markComplete()) location.href = getUrl('/results/');
   });
   update();
 }

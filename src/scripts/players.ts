@@ -66,8 +66,7 @@ names.addEventListener('keydown', (event) => {
 });
 
 function begin() {
-  startGame();
-  location.href = getUrl('/game/');
+  if (startGame()) location.href = getUrl('/game/');
 }
 
 form.addEventListener('submit', (event) => {

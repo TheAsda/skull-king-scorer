@@ -1,10 +1,22 @@
 export class Storage {
-  static set<T>(key: string, value: T) {
-    localStorage.setItem(key, JSON.stringify(value));
+  private snapshot: string | null;
+
+  constructor(private readonly key: string) {
+    this.snapshot = localStorage.getItem(key);
   }
 
-  static get<T>(key: string) {
-    const value = localStorage.getItem(key);
+  isCurrent() {
+    return localStorage.getItem(this.key) === this.snapshot;
+  }
+
+  set<T>(value: T) {
+    const serialized = JSON.stringify(value);
+    localStorage.setItem(this.key, serialized);
+    this.snapshot = serialized;
+  }
+
+  get<T>() {
+    const value = this.snapshot;
     if (!value) {
       return null;
     }

@@ -15,9 +15,15 @@ const names = ['Катя', 'Ваня'];
 const entry = (bet, take, bonuses = 0) => ({ bet, take, bonuses });
 
 beforeEach(() => {
-  storage.clear();
   GameData.startGame(names, [5, 6, 7]);
 });
+
+// A migration test loads a different save in its own copy of the game module.
+function useLegacySave(t, data) {
+  const previous = storage.get('gameData-v2');
+  t.after(() => storage.set('gameData-v2', previous));
+  storage.set('gameData-v2', JSON.stringify(data));
+}
 
 test('exact bids, misses, zero bids and conditional bonuses', () => {
   assert.equal(calculateScore(0, 2, 2, 30), 70);
@@ -241,11 +247,11 @@ test('correcting a past round preserves later entries, updates totals and resume
   assert.equal(calculateTotalScore(1), 70);
 });
 
-test('legacy saves infer discards only on rounds the scorer confirmed', async () => {
-  storage.set('gameData-v2', JSON.stringify({
+test('legacy saves infer discards only on rounds the scorer confirmed', async (t) => {
+  useLegacySave(t, {
     gameInProgress: true, gameFinished: false, players: names, roundsCards: [5, 6],
     rounds: [[entry(3, 3), entry(1, 1)], [entry(4, 4), entry(1, 1)]],
-  }));
+  });
   const legacy = await import('../public/scripts/game-data.js?legacy');
   assert.equal(legacy.roundStatus(0).valid, true);
   assert.equal(legacy.roundStatus(0).discarded, 1);
@@ -253,11 +259,11 @@ test('legacy saves infer discards only on rounds the scorer confirmed', async ()
   assert.equal(legacy.roundStatus(1).valid, false);
 });
 
-test('older completed games preserve multiple discards when reopened', async () => {
-  storage.set('gameData-v2', JSON.stringify({
+test('older completed games preserve multiple discards when reopened', async (t) => {
+  useLegacySave(t, {
     gameInProgress: false, gameFinished: true, players: names, roundsCards: [5, 6],
     rounds: [[entry(2, 2), entry(1, 1)], [entry(0, 0), entry(0, 0)]],
-  }));
+  });
   const legacy = await import('../public/scripts/game-data.js?finished-discards');
   legacy.GameData.reopen();
   assert.equal(legacy.GameData.currentRound, 1);
@@ -265,11 +271,11 @@ test('older completed games preserve multiple discards when reopened', async () 
   assert.equal(legacy.roundStatus(1).valid, true);
 });
 
-test('an explicit Kraken flag survives migration even on the current round', async () => {
-  storage.set('gameData-v2', JSON.stringify({
+test('an explicit Kraken flag survives migration even on the current round', async (t) => {
+  useLegacySave(t, {
     gameInProgress: true, gameFinished: false, players: names, roundsCards: [5],
     rounds: [[entry(4, 4), entry(0, 0)]], kraken: [true],
-  }));
+  });
   const flagged = await import('../public/scripts/game-data.js?flagged');
   assert.equal(flagged.roundStatus(0).discarded, 1);
   assert.equal(flagged.roundStatus(0).valid, true);
@@ -277,4 +283,61 @@ test('an explicit Kraken flag survives migration even on the current round', asy
   const restored = await import('../public/scripts/game-data.js?removed-flag');
   assert.equal(restored.roundStatus(0).valid, false);
   assert.equal(restored.roundStatus(0).pendingDiscards, 1);
+});
+
+test('an outdated results page cannot replace bids entered in a rematch', async (t) => {
+  const previousLocation = globalThis.location;
+  const reload = t.mock.fn();
+  globalThis.location = { reload };
+  t.after(() => {
+    if (previousLocation) globalThis.location = previousLocation;
+    else delete globalThis.location;
+  });
+  GameData.startGame(names, [1]);
+  GameData.savePlayer(0, 0, entry(1, 1));
+  GameData.savePlayer(0, 1, entry(0, 0));
+  GameData.markComplete();
+  const { GameData: oldResults } = await import('../public/scripts/game-data.js?old-results');
+  const { GameData: oldRematch } = await import('../public/scripts/game-data.js?old-rematch');
+
+  GameData.startGame(names, [1]);
+  GameData.savePlayer(0, 0, entry(0, null));
+  const active = storage.get('gameData-v2');
+  assert.equal(oldResults.reopen(), false);
+  assert.equal(oldResults.state.gameFinished, true);
+  assert.equal(storage.get('gameData-v2'), active);
+  assert.equal(oldRematch.startGame(names, [1]), false);
+  assert.equal(storage.get('gameData-v2'), active);
+  const { GameData: oldRound } = await import('../public/scripts/game-data.js?old-round');
+  GameData.savePlayer(0, 1, entry(1, null));
+  const bothBids = storage.get('gameData-v2');
+  assert.equal(oldRound.savePlayer(0, 1, entry(0, null)), false);
+  assert.equal(storage.get('gameData-v2'), bothBids);
+  assert.equal(reload.mock.callCount(), 3);
+});
+
+test('an unreadable draft falls back to the current game without changing the saved scores', async (t) => {
+  GameData.savePlayer(0, 0, entry(1, 1));
+  const active = storage.get('gameData-v2');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  const drafts = new Map();
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: key => drafts.get(key) ?? null,
+      removeItem: key => drafts.delete(key),
+    },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
+    else delete globalThis.sessionStorage;
+  });
+  for (const [i, invalid] of ['{', '{}', '{"cards":[],"names":[],"count":3}'].entries()) {
+    drafts.set('skull-king-setup', invalid);
+    const { draft } = await import(`../public/scripts/setup.js?invalid=${i}`);
+    assert.deepEqual(draft.names, names);
+    assert.deepEqual(draft.cards, [5, 6, 7]);
+    assert.equal(drafts.size, 0);
+    assert.equal(storage.get('gameData-v2'), active);
+  }
 });
